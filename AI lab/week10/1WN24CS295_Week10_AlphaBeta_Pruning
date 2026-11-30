@@ -1,0 +1,54 @@
+import math
+
+def alpha_beta_search(tree):
+    best_action = None
+    best_val = -math.inf
+    alpha, beta = -math.inf, math.inf
+    for action, child in tree.items():
+        val = min_value(child, alpha, beta, action)
+        if val > best_val:
+            best_val = val
+            best_action = action
+        alpha = max(alpha, best_val)
+    print(f"\nBest Action: {best_action} | Optimal Value: {best_val}")
+    return best_action
+
+def max_value(state, alpha, beta, path):
+    if isinstance(state, (int, float)):
+        print(f"Leaf {path}: {state}")
+        return state
+    v = -math.inf
+    for action, child in state.items():
+        v = max(v, min_value(child, alpha, beta, f"{path}->{action}"))
+        print(f"MAX {path} | v={v}, alpha={alpha}, beta={beta}")
+        if v >= beta:
+            print(f"Beta Cutoff at {path} (v={v} >= beta={beta})")
+            return v
+        alpha = max(alpha, v)
+    return v
+
+def min_value(state, alpha, beta, path):
+    if isinstance(state, (int, float)):
+        print(f"Leaf {path}: {state}")
+        return state
+    v = math.inf
+    for action, child in state.items():
+        v = min(v, max_value(child, alpha, beta, f"{path}->{action}"))
+        print(f"MIN {path} | v={v}, alpha={alpha}, beta={beta}")
+        if v <= alpha:
+            print(f"Alpha Cutoff at {path} (v={v} <= alpha={alpha})")
+            return v
+        beta = min(beta, v)
+    return v
+
+def build_tree(node="Root"):
+    n = int(input(f"Number of actions from {node} (0 for leaf): "))
+    if n == 0:
+        return float(input(f"Utility value for {node}: "))
+    return {
+        (act := input(f"Action name from {node}: ")): build_tree(f"{node}->{act}")
+        for _ in range(n)
+    }
+
+game_tree = build_tree()
+alpha_beta_search(game_tree)
